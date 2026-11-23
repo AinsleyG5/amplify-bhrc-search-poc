@@ -25,7 +25,13 @@ public with sharing class CriteriaService {
     };
     public static final Set<String> EXCLUSION_KEYS = new Set<String>{ 'pipelineForJob', 'placedWithinDays' };
 
-    public static final Integer MAX_ITEMS = 25;
+    /**
+     * Most criteria a search may hold. A job match takes its criteria from Textkernel's own query for the job (30+ is
+     * common, and Textkernel runs it), so this is a sanity cap, not a Textkernel limit: an edited job match must still pass.
+     */
+    public static final Integer MAX_ITEMS = 60;
+    /** Most criteria built from a job record (title, location, skills) when there is no Textkernel job document. */
+    public static final Integer JOB_RECORD_MAX_ITEMS = 25;
     public static final Integer MAX_LABEL = 120;
 
     /** Chip kinds that came from TK verbatim and can only be removed. */
@@ -667,7 +673,7 @@ public with sharing class CriteriaService {
         }
 
         for (JobSkill s : jobSkills(job.Id)) {
-            if (chips.size() >= MAX_ITEMS) break;
+            if (chips.size() >= JOB_RECORD_MAX_ITEMS) break;
             Map<String, Object> i = item(c, s.certification ? 'certification' : 'skill', s.name, s.name,
                 s.certification ? 'strongly_preferred' : 'preferred', 'job');
             if (String.isNotBlank(s.code)) i.put('code', s.code);
