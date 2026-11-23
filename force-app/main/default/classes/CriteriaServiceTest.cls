@@ -38,8 +38,15 @@ private class CriteriaServiceTest {
         assertInvalid(new List<Object>{ loc }, 'needs a radius');
 
         List<Object> many = new List<Object>();
-        for (Integer i = 0; i < 26; i++) many.add(chip('c' + i, 'keyword', 'k' + i, 'preferred'));
-        assertInvalid(many, 'at most 25');
+        for (Integer i = 0; i < CriteriaService.MAX_ITEMS + 1; i++) many.add(chip('c' + i, 'keyword', 'k' + i, 'preferred'));
+        assertInvalid(many, 'at most ' + CriteriaService.MAX_ITEMS);
+
+        // A job match brings 30+ criteria from Textkernel; editing it must still validate
+        List<Object> jobMatch = new List<Object>();
+        for (Integer i = 0; i < 32; i++) jobMatch.add(chip('c' + i, 'keyword', 'k' + i, 'preferred'));
+        Map<String, Object> edited = CriteriaService.newCriteria('user');
+        edited.put('items', jobMatch);
+        CriteriaService.validate(edited);
 
         assertInvalid(new List<Object>(), 'at least one criterion');
     }
