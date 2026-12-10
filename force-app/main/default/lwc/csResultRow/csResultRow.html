@@ -24,6 +24,7 @@
                     <template lwc:if={item.city}
                         ><span class="sub-city"><c-cs-icon name="pin" size="12"></c-cs-icon>{item.city}</span></template
                     >
+                    <template lwc:if={item.distanceText}><span class="sub-distance">{item.distanceText}</span></template>
                 </div>
                 <div class="tags">
                     <template lwc:if={item.changeTag}

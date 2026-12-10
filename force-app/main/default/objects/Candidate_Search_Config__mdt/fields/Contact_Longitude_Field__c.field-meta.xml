@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Contact_Longitude_Field__c</fullName>
+    <description>Contact field holding the candidate longitude, for the map (e.g. TR1__Geolocation__Longitude__s). Blank: detected (a custom Geolocation field, else MailingLongitude).</description>
+    <label>Contact Longitude Field</label>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <length>80</length>
+    <required>false</required>
+    <type>Text</type>
+</CustomField>

@@ -517,3 +517,11 @@
 .row-open {
     align-items: start;
 }
+
+/* How far the candidate is from the search site (job match) */
+.sub-distance {
+    flex: none;
+    font-weight: 700;
+    color: var(--amp-ink);
+    white-space: nowrap;
+}

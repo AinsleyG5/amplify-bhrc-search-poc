@@ -496,4 +496,24 @@ private class CandidateSearchControllerTest {
             }
         }
     }
+
+    @isTest
+    static void rowsCarryTheCandidatesCoordinatesForTheMap() {
+        CandidateSearchConfig cfg = new CandidateSearchConfig();
+        cfg.contactLatitudeField = 'MailingLatitude';
+        cfg.contactLongitudeField = 'MailingLongitude';
+        CandidateSearchConfig.overrideForTest(cfg);
+        List<Contact> cs = CandidateSearchTestMocks.contacts(1);
+        cs[0].MailingLatitude = 51.5413;
+        cs[0].MailingLongitude = 0.1477;
+        update cs;
+        CandidateSearchTestMocks.install();
+        Test.startTest();
+        Map<String, Object> res = obj(CandidateSearchController.runSearch(CandidateSearchTestMocks.criteriaJson(), 0, null, null));
+        Test.stopTest();
+        Map<String, Object> r = (Map<String, Object>) ((List<Object>) res.get('rows'))[0];
+        System.assertEquals(51.5413, (Decimal) r.get('lat'));
+        System.assertEquals(0.1477, (Decimal) r.get('lng'));
+        System.assertEquals(new List<String>{ 'MailingLatitude', 'MailingLongitude' }, CandidateSearchController.geoFields());
+    }
 }

@@ -1,0 +1,45 @@
+<template>
+    <div class="wrap">
+        <div class="bar">
+            <span class="bar-count">{countText}</span>
+            <template lwc:if={missingText}><span class="bar-missing">{missingText}</span></template>
+            <template lwc:if={site}>
+                <span class="bar-site"><span class="site-dot"></span>{siteText}</span>
+            </template>
+            <span class="bar-spacer"></span>
+            <template lwc:if={hasMore}>
+                <button class="btn btn-sm" data-action="map-load-more" onclick={loadMore} disabled={loadingMore}>
+                    <template lwc:if={loadingMore}><span class="spinner sm"></span></template>{L.loadMore}
+                </button>
+            </template>
+        </div>
+        <div class="stage">
+            <div class="map" lwc:dom="manual"></div>
+            <template lwc:if={showEmpty}>
+                <div class="empty"><c-cs-icon name="pin" size="20"></c-cs-icon><span>{L.mapNoPins}</span></div>
+            </template>
+            <template lwc:if={mapError}>
+                <div class="empty" role="alert"><c-cs-icon name="alert" size="18"></c-cs-icon><span>{mapError}</span></div>
+            </template>
+            <template lwc:if={card}>
+                <div class={cardCls} style={cardStyle} role="tooltip">
+                    <div class="c-head">
+                        <span class={card.avatarCls}>{card.initials}</span>
+                        <div class="c-who">
+                            <div class="c-name">{card.name}</div>
+                            <div class="c-sub">{card.sub}</div>
+                        </div>
+                        <span class={card.scoreCls}>{card.score}</span>
+                    </div>
+                    <template lwc:if={card.distance}>
+                        <div class="c-distance"><c-cs-icon name="pin" size="12"></c-cs-icon>{card.distance}</div>
+                    </template>
+                    <div class="c-meta">{card.criteria}</div>
+                    <template lwc:if={card.pipeline}><span class="tag tag-amber">{card.pipeline}</span></template>
+                    <template lwc:if={card.summary}><p class="c-summary">{card.summary}</p></template>
+                    <div class="c-hint">{L.mapClickToOpen}</div>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>
