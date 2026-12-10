@@ -40,6 +40,7 @@
         <members>csI18n</members>
         <members>csIcon</members>
         <members>csJobMatches</members>
+        <members>csMapView</members>
         <members>csRefineChat</members>
         <members>csResultList</members>
         <members>csResultRow</members>
@@ -87,6 +88,7 @@
         <name>PermissionSet</name>
     </types>
     <types>
+        <members>Leaflet</members>
         <members>Montserrat</members>
         <name>StaticResource</name>
     </types>
@@ -97,6 +99,10 @@
     <types>
         <members>Candidate_Search</members>
         <name>CustomTab</name>
+    </types>
+    <types>
+        <members>Candidate_Search_Map_Tiles</members>
+        <name>CspTrustedSite</name>
     </types>
     <version>62.0</version>
 </Package>
