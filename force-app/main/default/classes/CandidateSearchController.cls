@@ -1306,6 +1306,7 @@ public with sharing class CandidateSearchController {
             'label' => f == null ? null : f.label()
         };
 
+        List<Decimal> latLng = coordinatesOf(c);
         return new Map<String, Object>{
             'docId' => h.docId,
             'contactId' => h.contactId,
@@ -1319,6 +1320,9 @@ public with sharing class CandidateSearchController {
             'title' => c != null && String.isNotBlank(c.Title) ? c.Title : firstValue(h.fields, 'recent_jobtitles'),
             'city' => c != null && String.isNotBlank(c.MailingCity) ? c.MailingCity : firstValue(h.fields, 'city'),
             'distance' => null,
+            // Map view: the Contact's coordinates (geoFields), or null
+            'lat' => latLng[0],
+            'lng' => latLng[1],
             'highlights' => h.highlights,
             // Textkernel profile fields for the panel's Profile tab (TK_Result_Fields__c)
             'fields' => h.fields,
@@ -1403,9 +1407,62 @@ public with sharing class CandidateSearchController {
     private static Map<Id, Contact> contactsFor(Set<Id> ids) {
         if (ids.isEmpty()) return new Map<Id, Contact>();
         Boolean hasLastPlacement = Schema.SObjectType.Contact.fields.getMap().containsKey('tr1__last_placement_date__c');
+        List<String> geo = geoFields();
         String soql = 'SELECT Id, Name, Title, MailingCity' + (hasLastPlacement ? ', TR1__Last_Placement_Date__c' : '')
+            + (geo == null ? '' : ', ' + geo[0] + ', ' + geo[1])
             + ' FROM Contact WHERE Id IN :ids';
         return new Map<Id, Contact>((List<Contact>) Database.query(soql));
+    }
+
+    private static List<String> geoFieldsCache;
+
+    /**
+     * The Contact fields with the candidate's coordinates, for the map: [latitude, longitude], or null when there are
+     * none. Candidate_Search_Config__mdt.Contact_Latitude_Field__c / Contact_Longitude_Field__c when set; otherwise a
+     * custom Geolocation field (the package's, preferred), otherwise MailingLatitude / MailingLongitude.
+     */
+    @TestVisible
+    private static List<String> geoFields() {
+        if (geoFieldsCache != null) return geoFieldsCache.isEmpty() ? null : geoFieldsCache;
+        Map<String, Schema.SObjectField> fm = Schema.SObjectType.Contact.fields.getMap();
+        CandidateSearchConfig cfg = CandidateSearchConfig.get();
+        List<String> found = new List<String>();
+        if (String.isNotBlank(cfg.contactLatitudeField) && String.isNotBlank(cfg.contactLongitudeField)
+                && fm.containsKey(cfg.contactLatitudeField.toLowerCase()) && fm.containsKey(cfg.contactLongitudeField.toLowerCase())) {
+            found = new List<String>{ cfg.contactLatitudeField, cfg.contactLongitudeField };
+        } else {
+            String custom;
+            for (String key : fm.keySet()) {
+                Schema.DescribeFieldResult d = fm.get(key).getDescribe();
+                if (!d.isCustom() || d.getType() != Schema.DisplayType.LOCATION) continue;
+                String base = d.getName().removeEndIgnoreCase('__c');
+                if (!fm.containsKey((base + '__Latitude__s').toLowerCase())) continue;
+                // The package's field wins over any other custom one
+                if (custom == null || base.startsWithIgnoreCase('TR1__')) custom = base;
+            }
+            if (custom != null) {
+                found = new List<String>{ custom + '__Latitude__s', custom + '__Longitude__s' };
+            } else if (fm.containsKey('mailinglatitude') && fm.containsKey('mailinglongitude')) {
+                found = new List<String>{ 'MailingLatitude', 'MailingLongitude' };
+            }
+        }
+        geoFieldsCache = found;
+        return found.isEmpty() ? null : found;
+    }
+
+    /** Latitude and longitude of the Contact for the map, or nulls. */
+    private static List<Decimal> coordinatesOf(Contact c) {
+        List<String> geo = geoFields();
+        if (c == null || geo == null) return new List<Decimal>{ null, null };
+        try {
+            Object lat = c.get(geo[0]);
+            Object lng = c.get(geo[1]);
+            if (lat == null || lng == null) return new List<Decimal>{ null, null };
+            // Geolocation and Mailing coordinates come back as Double: convert through text
+            return new List<Decimal>{ Decimal.valueOf(String.valueOf(lat)), Decimal.valueOf(String.valueOf(lng)) };
+        } catch (Exception e) {
+            return new List<Decimal>{ null, null };
+        }
     }
 
     private static Integer placedWithinDays(Map<String, Object> criteria) {

@@ -468,3 +468,63 @@
     background: rgba(255, 255, 255, 0.08);
     font-weight: 700;
 }
+
+/* Results as a list or a map */
+.toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.view-toggle {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--amp-r-pill);
+    background: #e7ecf5;
+}
+
+.view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--amp-r-pill);
+    background: transparent;
+    color: var(--amp-muted);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.view-btn:hover {
+    color: var(--amp-ink);
+}
+
+.view-on {
+    background: var(--amp-surface);
+    color: var(--amp-ink);
+    box-shadow: var(--amp-shadow-xs);
+}
+
+.view-btn:focus-visible {
+    outline: 0;
+    box-shadow: var(--amp-ring);
+}
+
+.hidden-view {
+    display: none;
+}
+
+.list-wrap.map-mode {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.list-wrap.map-mode c-cs-map-view {
+    flex: 1;
+    min-height: 480px;
+}

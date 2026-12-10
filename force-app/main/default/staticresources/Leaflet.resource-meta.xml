@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StaticResource xmlns="http://soap.sforce.com/2006/04/metadata">
+    <cacheControl>Public</cacheControl>
+    <contentType>application/zip</contentType>
+    <description>Leaflet 1.9.4 (BSD-2-Clause, LEAFLET_LICENSE.txt) for the Candidate Search map view.</description>
+</StaticResource>

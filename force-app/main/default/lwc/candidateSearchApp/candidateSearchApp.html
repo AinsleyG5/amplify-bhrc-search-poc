@@ -66,7 +66,17 @@
             <div class={workspaceCls}>
                 <div class="main">
                     <div class="toolbar">
-                        <div class="toolbar-title">{resultTitle}</div>
+                        <div class="toolbar-left">
+                            <div class="toolbar-title">{resultTitle}</div>
+                            <div class="view-toggle" role="group" aria-label={L.viewLabel}>
+                                <button class={listBtnCls} data-view="list" onclick={setView} aria-pressed={isListPressed}>
+                                    <c-cs-icon name="list" size="14"></c-cs-icon>{L.viewList}
+                                </button>
+                                <button class={mapBtnCls} data-view="map" onclick={setView} aria-pressed={isMapPressed}>
+                                    <c-cs-icon name="map" size="14"></c-cs-icon>{L.viewMap}
+                                </button>
+                            </div>
+                        </div>
                         <div class="toolbar-actions">
                             <template lwc:if={canUndo}>
                                 <button class="btn btn-sm btn-ghost" data-action="undo" onclick={handleUndo} disabled={busy} title={L.undoLastChange}>
@@ -89,9 +99,28 @@
                             </template>
                         </div>
                     </div>
-                    <div class="list-wrap">
+                    <div class={listWrapCls}>
+                        <template lwc:if={isMapView}>
+                            <c-cs-map-view
+                                lang={lang}
+                                rows={rows}
+                                site={site}
+                                criteria={criteria}
+                                explanations={explanations}
+                                active-doc-id={panelDocId}
+                                total={total}
+                                has-more={hasMore}
+                                loading-more={loadingMore}
+                                tile-url={mapTileUrl}
+                                tile-attribution={mapTileAttribution}
+                                onrowopen={handleRowOpen}
+                                onloadmore={handleLoadMore}
+                            ></c-cs-map-view>
+                        </template>
                         <c-cs-result-list
+                            class={resultListCls}
                             lang={lang}
+                            site={site}
                             rows={rows}
                             criteria={criteria}
                             explanations={explanations}

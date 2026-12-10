@@ -17,7 +17,10 @@ import {
     DEFAULT_COLUMNS,
     MAX_COLUMNS,
     tkColumnText,
-    sfColumnText
+    sfColumnText,
+    distanceBetween,
+    formatDistance,
+    rowPoint
 } from 'c/csUtils';
 
 /** Per-browser choice of columns (a convenience: the defaults apply when storage is unavailable). */
@@ -81,6 +84,8 @@ export default class CsResultList extends LightningElement {
     @api facets = [];
     @api notices = [];
     @api requestXml;
+    /** Where the search is centred (csUtils.searchSite): rows show how far away each candidate is. */
+    @api site;
     @api error;
 
     /** 'en' or 'fr' (csI18n). */
@@ -440,6 +445,7 @@ export default class CsResultList extends LightningElement {
                 name: r.name || this.L.unnamedCandidate,
                 title: r.title,
                 city: r.city,
+                distanceText: this.distanceText(r),
                 scorePct: r.scorePct,
                 criteria,
                 match: {
@@ -460,6 +466,13 @@ export default class CsResultList extends LightningElement {
                 active: this.activeDocId === r.docId
             };
         });
+    }
+
+    distanceText(r) {
+        const s = this.site;
+        if (!s) return '';
+        const d = distanceBetween(s, rowPoint(r), s.unit);
+        return d === null ? '' : tr('distanceAway', { d: formatDistance(d, s.unit, this.lang) }, this.lang);
     }
 
     get hasRows() {

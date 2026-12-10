@@ -57,6 +57,9 @@ public with sharing class CandidateSearchConfig {
     public String skillsNamedCredential = 'Tx_Skills_API';
     public String skillsAutocompletePath = '/v10/skills/v2/autocomplete';
     public String txAccountId = '13430659';
+    /** Map: Contact fields with the candidate's coordinates. Blank: CandidateSearchController detects them. */
+    public String contactLatitudeField;
+    public String contactLongitudeField;
     public List<String> autocompleteLanguages = new List<String>{ 'en' };
 
     public String llmProvider = 'Anthropic';
@@ -127,6 +130,8 @@ public with sharing class CandidateSearchConfig {
         cfg.skillsNamedCredential = text(rec.Skills_Named_Credential__c, cfg.skillsNamedCredential);
         cfg.skillsAutocompletePath = text(rec.Skills_Autocomplete_Path__c, cfg.skillsAutocompletePath);
         cfg.txAccountId = text(rec.Tx_Account_Id__c, cfg.txAccountId);
+        cfg.contactLatitudeField = text(rec.Contact_Latitude_Field__c, null);
+        cfg.contactLongitudeField = text(rec.Contact_Longitude_Field__c, null);
         if (String.isNotBlank(rec.Autocomplete_Languages__c)) {
             cfg.autocompleteLanguages = splitList(rec.Autocomplete_Languages__c);
         }

@@ -775,6 +775,51 @@ describe('c-candidate-search-app', () => {
         expect(shadow(element, 'c-cs-candidate-panel')).toBeNull();
     });
 
+    it('shows distances from the job site, and switches to the map with the pins and the site', async () => {
+        const site = {
+            ...CRITERIA,
+            jobId: 'a1w000000000001AAA',
+            items: [
+                { id: 'c1', kind: 'title', label: 'Process Engineer', value: 'Process Engineer', weight: 'required', origin: 'job' },
+                {
+                    id: 'c2',
+                    kind: 'location',
+                    label: 'US San Francisco CA + 50 mi',
+                    value: 'US San Francisco CA',
+                    radius: 50,
+                    unit: 'mi',
+                    geo: '37.77493 -122.41942',
+                    weight: 'required',
+                    origin: 'tk_generated'
+                }
+            ]
+        };
+        parseQuery.mockResolvedValue(JSON.stringify({ ...site, trace: { searchType: 'Natural language' } }));
+        runSearch.mockResolvedValue(
+            response([row(0, { lat: 37.80437, lng: -122.2708 }), row(1, { lat: 37.3382, lng: -121.8863 }), row(2)], { criteria: site })
+        );
+        await searchFromUrl();
+
+        const rows = shadow(element, 'c-cs-result-list').shadowRoot.querySelectorAll('c-cs-result-row');
+        expect(rows[0].shadowRoot.querySelector('.sub-distance').textContent).toBe('8.4 mi away');
+        expect(rows[2].shadowRoot.querySelector('.sub-distance')).toBeNull();
+
+        shadow(element, '[data-view="map"]').click();
+        await flush();
+        const map = shadow(element, 'c-cs-map-view');
+        expect(map).not.toBeNull();
+        expect(map.site).toEqual({ lat: 37.77493, lng: -122.41942, radius: 50, unit: 'mi', place: 'US San Francisco CA', fromJob: true });
+        expect(map.rows.length).toBe(3);
+        expect(map.shadowRoot.querySelector('.bar-count').textContent).toBe('2 of 3 loaded candidates on the map (3 found)');
+        expect(map.shadowRoot.querySelector('.bar-missing').textContent).toBe('1 has no location on record');
+        expect(map.shadowRoot.querySelector('.bar-site').textContent).toContain('Job site · 50 mi radius');
+        expect(window.localStorage.getItem('amp.candidateSearch.view')).toBe('map');
+
+        shadow(element, '[data-view="list"]').click();
+        await flush();
+        expect(shadow(element, 'c-cs-map-view')).toBeNull();
+    });
+
     it('Refine with AI bounces after the first search only', async () => {
         await searchFromUrl();
         const btn = shadow(element, '[data-action="open-chat"]');

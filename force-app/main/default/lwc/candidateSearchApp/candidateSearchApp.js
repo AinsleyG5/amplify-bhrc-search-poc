@@ -3,6 +3,7 @@ import { CurrentPageReference } from 'lightning/navigation';
 import { loadStyle } from 'lightning/platformResourceLoader';
 import MONTSERRAT from '@salesforce/resourceUrl/Montserrat';
 import { labels, tr, getLang, setLang, LANGUAGES } from 'c/csI18n';
+import { searchSite } from 'c/csUtils';
 
 import parseQuery from '@salesforce/apex/CandidateSearchController.parseQuery';
 import startJobMatch from '@salesforce/apex/CandidateSearchController.startJobMatch';
@@ -39,6 +40,15 @@ function loadFont(cmp) {
 }
 
 const EXPLAIN_QUEUE_MS = 400;
+const VIEW_STORAGE_KEY = 'amp.candidateSearch.view';
+
+function readView() {
+    try {
+        return window.localStorage.getItem(VIEW_STORAGE_KEY) === 'map' ? 'map' : 'list';
+    } catch {
+        return 'list';
+    }
+}
 const AUTO_LOAD_LIMIT = 5;
 const CHAT_HISTORY_TURNS = 6;
 
@@ -59,6 +69,55 @@ export default class CandidateSearchApp extends LightningElement {
     @api emailFlowApiName = 'TR1__AEF_Send_Email';
     /** App Builder: the packaged screen flow that adds a task or note (Power Note) for the selected candidates. */
     @api taskFlowApiName = 'TR1__AEF_Create_Power_Note';
+    /** App Builder: map tiles (the host needs a CSP trusted site; Candidate_Search_Map_Tiles allows CARTO). Blank: CARTO Voyager. */
+    @api mapTileUrl;
+    @api mapTileAttribution;
+
+    // ─── List or map (kept per browser) ──────────────
+    viewMode = readView();
+
+    get isMapView() {
+        return this.viewMode === 'map';
+    }
+
+    get isListPressed() {
+        return this.isMapView ? 'false' : 'true';
+    }
+
+    get isMapPressed() {
+        return this.isMapView ? 'true' : 'false';
+    }
+
+    get listBtnCls() {
+        return `view-btn${this.isMapView ? '' : ' view-on'}`;
+    }
+
+    get mapBtnCls() {
+        return `view-btn${this.isMapView ? ' view-on' : ''}`;
+    }
+
+    /** The list stays rendered (hidden) in map view, so its columns and selection survive a switch. */
+    get resultListCls() {
+        return this.isMapView ? 'hidden-view' : '';
+    }
+
+    get listWrapCls() {
+        return `list-wrap${this.isMapView ? ' map-mode' : ''}`;
+    }
+
+    /** Where the search is centred (a job match's site and radius), for the map and the distances. */
+    get site() {
+        return searchSite(this.criteria);
+    }
+
+    setView(event) {
+        this.viewMode = event.currentTarget.dataset.view === 'map' ? 'map' : 'list';
+        try {
+            window.localStorage.setItem(VIEW_STORAGE_KEY, this.viewMode);
+        } catch {
+            // No storage: the choice lasts until the page reloads
+        }
+    }
 
     // ─── Language (English or French; csI18n) ─────────
     lang = getLang();

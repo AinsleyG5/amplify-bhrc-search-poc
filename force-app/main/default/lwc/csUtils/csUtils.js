@@ -413,3 +413,47 @@ export function sfColumnText(value, type, lang) {
     if (value === 'No') return tr('no', null, lang);
     return String(value);
 }
+
+// ─── Map ────────────────────────────────────────
+
+/**
+ * Where a search is centred, from its location criterion when Textkernel gave it coordinates (a job match:
+ * "US San Francisco CA+50@37.77493 -122.41942" keeps geo "37.77493 -122.41942"). null when there is none.
+ * { lat, lng, radius, unit, place, fromJob }
+ */
+export function searchSite(criteria) {
+    const items = (criteria && criteria.items) || [];
+    const loc = items.find((it) => it.kind === 'location' && it.geo);
+    if (!loc) return null;
+    const [lat, lng] = String(loc.geo)
+        .trim()
+        .split(/[\s,]+/)
+        .map(Number);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    return { lat, lng, radius: Number(loc.radius) || null, unit: loc.unit === 'km' ? 'km' : 'mi', place: loc.value || loc.label, fromJob: !!criteria.jobId };
+}
+
+/** Great-circle distance between two { lat, lng } points, in miles or km. */
+export function distanceBetween(a, b, unit) {
+    if (!a || !b || !Number.isFinite(a.lat) || !Number.isFinite(b.lat)) return null;
+    const rad = (d) => (d * Math.PI) / 180;
+    const dLat = rad(b.lat - a.lat);
+    const dLng = rad(b.lng - a.lng);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+    const km = 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+    return unit === 'km' ? km : km * 0.621371;
+}
+
+/** "4.2 mi", "38 km": one decimal under 10. */
+export function formatDistance(d, unit, lang) {
+    if (d === null || d === undefined) return '';
+    const n = d < 10 ? Math.round(d * 10) / 10 : Math.round(d);
+    return `${n.toLocaleString(localeFor(lang))} ${unit === 'km' ? 'km' : 'mi'}`;
+}
+
+/** A row's coordinates as { lat, lng }, or null. */
+export function rowPoint(row) {
+    const lat = Number(row && row.lat);
+    const lng = Number(row && row.lng);
+    return row && row.lat !== null && row.lat !== undefined && Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+}
