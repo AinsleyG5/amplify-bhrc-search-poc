@@ -1409,7 +1409,7 @@ public with sharing class CandidateSearchController {
         Boolean hasLastPlacement = Schema.SObjectType.Contact.fields.getMap().containsKey('tr1__last_placement_date__c');
         List<String> geo = geoFields();
         String soql = 'SELECT Id, Name, Title, MailingCity' + (hasLastPlacement ? ', TR1__Last_Placement_Date__c' : '')
-            + (geo == null ? '' : ', ' + geo[0] + ', ' + geo[1])
+            + (geo == null ? '' : ', ' + String.join(geo, ', '))
             + ' FROM Contact WHERE Id IN :ids';
         return new Map<Id, Contact>((List<Contact>) Database.query(soql));
     }
@@ -1417,9 +1417,11 @@ public with sharing class CandidateSearchController {
     private static List<String> geoFieldsCache;
 
     /**
-     * The Contact fields with the candidate's coordinates, for the map: [latitude, longitude], or null when there are
-     * none. Candidate_Search_Config__mdt.Contact_Latitude_Field__c / Contact_Longitude_Field__c when set; otherwise a
-     * custom Geolocation field (the package's, preferred), otherwise MailingLatitude / MailingLongitude.
+     * The Contact fields with the candidate's coordinates, for the map, or null when there are none:
+     * [coordinates] for one text field holding "latitude, longitude" (Contact_Coordinates_Field__c, by default the
+     * Sirenum package's sirenum__Home_Coordinates__c), else [latitude, longitude] from Contact_Latitude_Field__c /
+     * Contact_Longitude_Field__c, else a custom Geolocation field (the package's preferred), else MailingLatitude /
+     * MailingLongitude.
      */
     @TestVisible
     private static List<String> geoFields() {
@@ -1427,7 +1429,9 @@ public with sharing class CandidateSearchController {
         Map<String, Schema.SObjectField> fm = Schema.SObjectType.Contact.fields.getMap();
         CandidateSearchConfig cfg = CandidateSearchConfig.get();
         List<String> found = new List<String>();
-        if (String.isNotBlank(cfg.contactLatitudeField) && String.isNotBlank(cfg.contactLongitudeField)
+        if (String.isNotBlank(cfg.contactCoordinatesField) && fm.containsKey(cfg.contactCoordinatesField.toLowerCase())) {
+            found = new List<String>{ cfg.contactCoordinatesField };
+        } else if (String.isNotBlank(cfg.contactLatitudeField) && String.isNotBlank(cfg.contactLongitudeField)
                 && fm.containsKey(cfg.contactLatitudeField.toLowerCase()) && fm.containsKey(cfg.contactLongitudeField.toLowerCase())) {
             found = new List<String>{ cfg.contactLatitudeField, cfg.contactLongitudeField };
         } else {
@@ -1450,10 +1454,36 @@ public with sharing class CandidateSearchController {
         return found.isEmpty() ? null : found;
     }
 
+    /** "51.52189, -0.10733" (or space-separated) as [latitude, longitude]; nulls when it is not a valid pair. */
+    @TestVisible
+    private static List<Decimal> parseCoordinates(String text) {
+        List<Decimal> none = new List<Decimal>{ null, null };
+        if (String.isBlank(text)) return none;
+        List<String> parts = text.trim().split('[\\s,;]+');
+        if (parts.size() != 2) return none;
+        try {
+            Decimal lat = Decimal.valueOf(parts[0]);
+            Decimal lng = Decimal.valueOf(parts[1]);
+            if (Math.abs(lat) > 90 || Math.abs(lng) > 180 || (lat == 0 && lng == 0)) return none;
+            return new List<Decimal>{ lat, lng };
+        } catch (Exception e) {
+            return none;
+        }
+    }
+
     /** Latitude and longitude of the Contact for the map, or nulls. */
     private static List<Decimal> coordinatesOf(Contact c) {
         List<String> geo = geoFields();
         if (c == null || geo == null) return new List<Decimal>{ null, null };
+        if (geo.size() == 1) {
+            Object text;
+            try {
+                text = c.get(geo[0]);
+            } catch (Exception e) {
+                text = null;
+            }
+            return parseCoordinates(text == null ? null : String.valueOf(text));
+        }
         try {
             Object lat = c.get(geo[0]);
             Object lng = c.get(geo[1]);
