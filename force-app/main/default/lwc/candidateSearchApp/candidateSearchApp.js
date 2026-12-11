@@ -204,6 +204,8 @@ export default class CandidateSearchApp extends LightningElement {
     facets = [];
     notices = [];
     hiddenCount = 0;
+    /** Map: the Contact field(s) the server read coordinates from. */
+    coordinatesFields = '';
     requestXml = null;
     error = null;
     loading = false;
@@ -580,6 +582,7 @@ export default class CandidateSearchApp extends LightningElement {
         this.facets = res.facets || [];
         this.notices = res.notices || [];
         this.hiddenCount = res.hiddenCount || 0;
+        this.coordinatesFields = (res.coordinatesFields || []).join(', ');
         this.requestXml = res.requestXml || null;
         this.error = res.error || null;
         this.explanations = {};

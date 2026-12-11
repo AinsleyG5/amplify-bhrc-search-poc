@@ -49,6 +49,8 @@ export default class CsMapView extends LightningElement {
     @api loadingMore = false;
     /** App Builder: tile URL and attribution (the tile host needs a CSP trusted site). */
     @api tileUrl;
+    /** The Contact field(s) the coordinates come from (CandidateSearchController.geoFields), named when none are found. */
+    @api coordinatesFields;
     @api tileAttribution;
 
     mapError = null;
@@ -292,6 +294,10 @@ export default class CsMapView extends LightningElement {
         if (!s) return '';
         const name = s.fromJob ? this.L.mapJobSite : s.place;
         return s.radius ? tr('mapSiteRadius', { name, radius: s.radius, unit: s.unit }, this.lang) : name;
+    }
+
+    get emptyText() {
+        return this.coordinatesFields ? tr('mapNoPinsFrom', { field: this.coordinatesFields }, this.lang) : this.L.mapNoPinsNoField;
     }
 
     get showEmpty() {

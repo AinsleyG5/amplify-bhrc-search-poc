@@ -16,7 +16,7 @@
         <div class="stage">
             <div class="map" lwc:dom="manual"></div>
             <template lwc:if={showEmpty}>
-                <div class="empty"><c-cs-icon name="pin" size="20"></c-cs-icon><span>{L.mapNoPins}</span></div>
+                <div class="empty"><c-cs-icon name="pin" size="20"></c-cs-icon><span>{emptyText}</span></div>
             </template>
             <template lwc:if={mapError}>
                 <div class="empty" role="alert"><c-cs-icon name="alert" size="18"></c-cs-icon><span>{mapError}</span></div>
