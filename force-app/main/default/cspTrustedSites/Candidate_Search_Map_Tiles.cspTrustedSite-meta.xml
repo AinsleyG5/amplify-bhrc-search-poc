@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CspTrustedSite xmlns="http://soap.sforce.com/2006/04/metadata">
     <context>LEX</context>
-    <description>Map tiles for the Candidate Search map view (CARTO basemaps, OpenStreetMap data).</description>
-    <endpointUrl>https://*.basemaps.cartocdn.com</endpointUrl>
+    <description>Map tiles for the Candidate Search map view (OpenStreetMap standard tiles).</description>
+    <endpointUrl>https://tile.openstreetmap.org</endpointUrl>
     <isActive>true</isActive>
     <isApplicableToConnectSrc>false</isApplicableToConnectSrc>
     <isApplicableToFontSrc>false</isApplicableToFontSrc>
