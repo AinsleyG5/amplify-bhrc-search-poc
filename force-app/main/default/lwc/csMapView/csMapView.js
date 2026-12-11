@@ -4,14 +4,15 @@ import LEAFLET from '@salesforce/resourceUrl/Leaflet';
 import { labels, tr } from 'c/csI18n';
 import { metAndNotMet, initials, avatarClass, distanceBetween, formatDistance, rowPoint } from 'c/csUtils';
 
-const DEFAULT_TILES = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-const DEFAULT_ATTRIBUTION = '&copy; OpenStreetMap contributors &copy; CARTO';
+/** OpenStreetMap's standard tiles: no API key (light use, with attribution, per the OSMF tile usage policy). */
+const DEFAULT_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const DEFAULT_ATTRIBUTION = '&copy; OpenStreetMap contributors';
 const METRES_PER_MILE = 1609.344;
 const CARD_W = 300;
 
 /**
  * csMapView: the loaded results as score pins on a map (Leaflet, static resource Leaflet; tiles allowed by the
- * Candidate_Search_Map_Tiles CSP trusted site). Hover a pin for the candidate card, click it to open the candidate.
+ * Candidate_Search_Map_Tiles CSP trusted site: tile.openstreetmap.org). Hover a pin for the candidate card, click it to open the candidate.
  * With a search site (a job match's location), the site is pinned with its radius, and each card says how far away.
  *
  * Pins are Leaflet divIcons that hold only the score; every candidate text is rendered by this template.
@@ -89,7 +90,6 @@ export default class CsMapView extends LightningElement {
         this._map = Leaflet.map(el, { zoomControl: true, attributionControl: true, worldCopyJump: true }).setView([51.5, -0.12], 6);
         Leaflet.tileLayer(this.tileUrl || DEFAULT_TILES, {
             attribution: this.tileAttribution || DEFAULT_ATTRIBUTION,
-            subdomains: 'abcd',
             maxZoom: 19
         }).addTo(this._map);
         this._layer = Leaflet.layerGroup().addTo(this._map);

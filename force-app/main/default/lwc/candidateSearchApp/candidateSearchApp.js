@@ -69,7 +69,7 @@ export default class CandidateSearchApp extends LightningElement {
     @api emailFlowApiName = 'TR1__AEF_Send_Email';
     /** App Builder: the packaged screen flow that adds a task or note (Power Note) for the selected candidates. */
     @api taskFlowApiName = 'TR1__AEF_Create_Power_Note';
-    /** App Builder: map tiles (the host needs a CSP trusted site; Candidate_Search_Map_Tiles allows CARTO). Blank: CARTO Voyager. */
+    /** App Builder: map tiles (the host needs a CSP trusted site; Candidate_Search_Map_Tiles allows OpenStreetMap). Blank: OpenStreetMap. */
     @api mapTileUrl;
     @api mapTileAttribution;
 
