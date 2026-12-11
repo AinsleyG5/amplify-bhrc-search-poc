@@ -23,6 +23,10 @@
         <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
+        <field>Contact_Coordinates_Field__c</field>
+        <value xsi:type="xsd:string">sirenum__Home_Coordinates__c</value>
+    </values>
+    <values>
         <field>Default_Radius_Miles__c</field>
         <value xsi:type="xsd:double">15</value>
     </values>

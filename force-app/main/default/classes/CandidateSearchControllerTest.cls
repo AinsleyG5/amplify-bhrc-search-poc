@@ -500,6 +500,7 @@ private class CandidateSearchControllerTest {
     @isTest
     static void rowsCarryTheCandidatesCoordinatesForTheMap() {
         CandidateSearchConfig cfg = new CandidateSearchConfig();
+        cfg.contactCoordinatesField = null;
         cfg.contactLatitudeField = 'MailingLatitude';
         cfg.contactLongitudeField = 'MailingLongitude';
         CandidateSearchConfig.overrideForTest(cfg);
@@ -515,5 +516,14 @@ private class CandidateSearchControllerTest {
         System.assertEquals(51.5413, (Decimal) r.get('lat'));
         System.assertEquals(0.1477, (Decimal) r.get('lng'));
         System.assertEquals(new List<String>{ 'MailingLatitude', 'MailingLongitude' }, CandidateSearchController.geoFields());
+    }
+
+    @isTest
+    static void coordinatesParseFromOneTextField() {
+        System.assertEquals(new List<Decimal>{ 51.52189, -0.10733 }, CandidateSearchController.parseCoordinates('51.52189, -0.10733'));
+        System.assertEquals(new List<Decimal>{ 37.7749, -122.4194 }, CandidateSearchController.parseCoordinates(' 37.7749 -122.4194 '));
+        for (String bad : new List<String>{ null, '', 'London', '51.5', '95, 10', '0, 0', '51.5, -0.1, 3' }) {
+            System.assertEquals(new List<Decimal>{ null, null }, CandidateSearchController.parseCoordinates(bad), bad);
+        }
     }
 }
