@@ -1246,6 +1246,8 @@ public with sharing class CandidateSearchController {
             'nextOffset' => r.offset + returned,
             'pageSize' => pageSize,
             'hiddenCount' => hidden.size(),
+            // Map: the Contact field(s) the coordinates were read from, so an empty map can say where it looked
+            'coordinatesFields' => geoFields(),
             // More than half a page hidden by the pipeline exclusion: the LWC loads the next page straight away (section 8)
             'autoLoadMore' => r.hasMore && (hidden.size() + restricted) * 2 > pageSize,
             'facets' => facets,
@@ -1429,7 +1431,13 @@ public with sharing class CandidateSearchController {
         Map<String, Schema.SObjectField> fm = Schema.SObjectType.Contact.fields.getMap();
         CandidateSearchConfig cfg = CandidateSearchConfig.get();
         List<String> found = new List<String>();
-        if (String.isNotBlank(cfg.contactCoordinatesField) && fm.containsKey(cfg.contactCoordinatesField.toLowerCase())) {
+        Schema.SObjectField coords = String.isBlank(cfg.contactCoordinatesField) ? null : fm.get(cfg.contactCoordinatesField.toLowerCase());
+        if (coords != null && coords.getDescribe().getType() == Schema.DisplayType.LOCATION) {
+            // A Geolocation field (shown as "51.52189, -0.10733"): query its latitude and longitude parts
+            String base = coords.getDescribe().getName().removeEndIgnoreCase('__c');
+            found = new List<String>{ base + '__Latitude__s', base + '__Longitude__s' };
+        } else if (coords != null) {
+            // A text field holding "latitude, longitude"
             found = new List<String>{ cfg.contactCoordinatesField };
         } else if (String.isNotBlank(cfg.contactLatitudeField) && String.isNotBlank(cfg.contactLongitudeField)
                 && fm.containsKey(cfg.contactLatitudeField.toLowerCase()) && fm.containsKey(cfg.contactLongitudeField.toLowerCase())) {
@@ -1476,13 +1484,18 @@ public with sharing class CandidateSearchController {
         List<String> geo = geoFields();
         if (c == null || geo == null) return new List<Decimal>{ null, null };
         if (geo.size() == 1) {
-            Object text;
+            Object value;
             try {
-                text = c.get(geo[0]);
+                value = c.get(geo[0]);
             } catch (Exception e) {
-                text = null;
+                value = null;
             }
-            return parseCoordinates(text == null ? null : String.valueOf(text));
+            if (value instanceof Location) {
+                Location loc = (Location) value;
+                if (loc.getLatitude() == null || loc.getLongitude() == null) return new List<Decimal>{ null, null };
+                return parseCoordinates(String.valueOf(loc.getLatitude()) + ', ' + String.valueOf(loc.getLongitude()));
+            }
+            return parseCoordinates(value == null ? null : String.valueOf(value));
         }
         try {
             Object lat = c.get(geo[0]);
