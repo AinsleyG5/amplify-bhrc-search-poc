@@ -3,7 +3,7 @@
     <apiVersion>62.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Bullhorn - Candidate Search Launcher</masterLabel>
-    <description>Mini search box for the Home page. Opens Candidate Search with the text.</description>
+    <description>Mini search box for the Home page. Opens Candidate Search with the text. Can also show the CV parser below it.</description>
     <targets>
         <target>lightning__HomePage</target>
         <target>lightning__AppPage</target>
@@ -13,6 +13,7 @@
             <property name="heading" type="String" label="Heading" default="Find candidates" description="Leave as Find candidates to show it in English or French with the user's language." />
             <property name="logoUrl" type="String" label="Logo URL (optional)" description="Image URL for the Amplify logo, for example /resource/AmplifyLogo. Blank shows the Amplify wordmark." />
             <property name="tabApiName" type="String" label="Candidate Search tab API name" default="Candidate_Search" />
+            <property name="showCvParser" type="Boolean" label="Show the CV parser below" default="false" description="Shows the org's Resume Parser (c-tx-resume-parser) under the search box, in this component. Use it in place of a separate Resume Parser component when the Home sidebar stretches each component to full height and leaves a gap." />
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

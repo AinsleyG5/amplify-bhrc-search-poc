@@ -74,3 +74,8 @@
     color: var(--amp-text);
     background: transparent;
 }
+
+/* CV parser under the launcher (showCvParser) */
+.l-parser {
+    margin-top: var(--lwc-cardSpacingMargin, 0.75rem);
+}
