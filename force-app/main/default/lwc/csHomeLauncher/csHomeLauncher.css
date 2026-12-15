@@ -77,5 +77,5 @@
 
 /* CV parser under the launcher (showCvParser) */
 .l-parser {
-    margin-top: var(--lwc-cardSpacingMargin, 0.75rem);
+    margin-top: 0.75rem;
 }
