@@ -15,6 +15,11 @@ export default class CsHomeLauncher extends NavigationMixin(LightningElement) {
     @api heading;
     /** Optional logo image URL (for example /resource/AmplifyLogo). Blank shows the Amplify wordmark. */
     @api logoUrl;
+    /**
+     * App Builder: show the org's CV parser (c-tx-resume-parser) under the search box, in this one component. Use it
+     * instead of a separate parser component where the page template stretches each sidebar component to full height.
+     */
+    @api showCvParser = false;
 
     text = '';
     /** The language Candidate Search was last used in (or the user's language). */

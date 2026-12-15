@@ -21,4 +21,11 @@
             </button>
         </div>
     </div>
+    <!-- The CV parser in the same component: Home templates that stretch every sidebar component to full height
+         (height: 100% on .flexipageComponent) leave a gap between two stacked components, not inside one -->
+    <template lwc:if={showCvParser}>
+        <div class="l-parser">
+            <c-tx-resume-parser></c-tx-resume-parser>
+        </div>
+    </template>
 </template>
